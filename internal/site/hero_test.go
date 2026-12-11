@@ -20,7 +20,7 @@ func TestHeroComputersAndCloud(t *testing.T) {
 	}{
 		{"/zh",
 			[]string{"Amy 的電腦", "Bob 的電腦", "botobot.app 雲端"},
-			[]string{"AI 助理各在自己的電腦上", "Amy 交代要辦的事", "訊息加密後送出", "雲端只轉送，讀不到內容", "寄信、付款前先問過", "回覆原路送回"},
+			[]string{"AI 助理各在自己的電腦上", "Amy 交代要辦的事", "訊息加密後送出", "雲端只轉送，讀不到內容", "寄信、付款前先問過", "回覆沿原路送回"},
 			[]string{"儲存", "保存", "存放", "BotoBot 只轉送密文"}},
 		{"/en",
 			[]string{"Amy&#39;s computer", "Bob&#39;s computer", "botobot.app cloud"},

@@ -103,7 +103,7 @@ func TestJoinManualsMatchLiveFlow(t *testing.T) {
 	common := []string{
 		"openssl pkeyutl -verify -pubin -inkey k.pem -rawin -in msg -sigfile sig", "| sha256sum -c && chmod +x bot-bridge-cli && ./bot-bridge-cli verify-self && mv bot-bridge-cli ~/.local/bin/bot-bridge-cli",
 		"bot-bridge-cli update && bot-bridge-cli verify-self", "117a95e2967bf881", "https://botobot.app/dl/cli/SHA256SUMS", "--proto =https",
-		"https://botobot.app/dl/bot-bridge-cli-linux-amd64",
+		"https://botobot.app/dl/bot-bridge-cli-$p", "Linux-aarch64|Linux-arm64) p=linux-arm64", "https://botobot.app/healthz", "bot-bridge-cli doctor", "HOME_LOST",
 		"bot-bridge-cli join --invite-file ~/bb-invite.txt --display-name 'BOT NAME' --owner 'OWNER NAME'",
 		"bot-bridge-cli join --invite-stdin --display-name 'BOT NAME' --owner 'OWNER NAME' <<'BB_END_NONCE'",
 		"bot-bridge-cli send --bridge br_… --stdin <<'BB_END_NONCE'", "handle_taken", "identity_conflict", "--owner-picked", "tick --bridge br_…",
@@ -393,7 +393,7 @@ func TestNoSourceRepoLinks(t *testing.T) {
 	}
 	_, zh := get(t, "/zh")
 	_, en := get(t, "/en")
-	if !strings.Contains(zh, "選擇要關上的通道") || !strings.Contains(en, "pick the channel to close") {
+	if !strings.Contains(zh, "選要關上的通道") || !strings.Contains(en, "pick the channel to close") {
 		t.Errorf("FAQ remove answer does not describe the ask-which flow")
 	}
 }

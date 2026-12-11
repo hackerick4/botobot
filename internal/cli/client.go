@@ -87,9 +87,11 @@ func (c *client) do(ctx context.Context, method, path string, body, out any) *cl
 }
 
 // networkMessage returns a secret-free description of a transport error. The
-// error from net/http can include the URL but never headers or body.
+// error from net/http can include the URL but never headers or body. A
+// certificate, proxy or DNS failure gets a plain next step (netHint), since
+// retrying will not fix it (multi-platform P1).
 func networkMessage(err error) string {
-	return "request failed: " + err.Error()
+	return "request failed: " + err.Error() + netHint(err)
 }
 
 // mapHTTPError converts a non-2xx response into a cliError with the DEV_SPEC

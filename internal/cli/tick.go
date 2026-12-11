@@ -94,6 +94,14 @@ func cmdTick(a *app, args []string) *cliError {
 	// up) or holds no bridge means this bot has nothing left to check. Say so
 	// and point at the routine; never at another bot's folder (RT-78).
 	if fi, err := os.Stat(sess.ks.home); err != nil || !fi.IsDir() {
+		// Multi-platform P1: a folder whose parent is gone too was not
+		// removed by bot-bridge (cleanup never removes the parent): this
+		// computer did not keep the files. Never delete the routine silently.
+		if homeLost(sess.ks.home) {
+			sess.pr.raw(homeLostLine)
+			sess.pr.raw(homeLostNext)
+			return sess.pr.done()
+		}
 		if g.bridge == "" {
 			sess.pr.raw(noBridgesLine)
 			sess.pr.raw(noBridgesNext)
@@ -609,7 +617,7 @@ func (s *session) runTickWith(bs *bridgeState, limit int, sh *tickShared, pre *i
 				s.pr.raw(label + "：通道已建立，等待對方加入。")
 			}
 			// t434u: tell the owner this once per bridge. An admin bridge can stay
-			// empty for many ticks; without this it reprinted every run (~20× on
+			// empty for many ticks; without this it reprinted every run (~20× in
 			// a busy channel) and the bot relayed each one.
 			ts.WaitPeerTold = true
 			if err := ks.saveTickState(bid, ts); err != nil {

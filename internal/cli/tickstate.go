@@ -167,13 +167,15 @@ func (ks *keystore) liveCount() int {
 
 // dedicatedEndLine (v0.6.8) follows the "delete the routine" NEXT line when
 // the last bridge is gone. v0.6.9: a bot cannot delete an agent itself, so a
-// bot made only for this bridge tells the owner how to remove it from the
-// sidebar (right-click its row, Delete) instead of offering to delete it.
+// bot made only for this bridge tells the owner how to remove it instead of
+// offering to delete it. Multi-platform P1: the wording is platform-neutral
+// (no Grok-only sidebar steps), and a main bot on a single-assistant platform
+// only says the channel is closed.
 func dedicatedEndLine(en bool) string {
 	if en {
-		return "NEXT: if this bot was made only for this bridge (a dedicated bot): after deleting the routine, tell the owner in one sentence: \"This channel is closed. This dedicated assistant can be removed from the sidebar: right-click its row and choose Delete.\" A bot cannot delete itself; do not offer to delete it. If the platform removes bots another way, say that way instead."
+		return "NEXT: if this bot was made only for this bridge (a dedicated bot): after deleting the routine, tell the owner in one sentence: \"This channel is closed. This dedicated assistant can be removed now.\" and say how this platform removes an assistant (for example, delete it from the assistant list). A bot cannot delete itself; do not offer to delete it. If this is the main bot (the platform has no dedicated bots), only say the channel is closed."
 	}
-	return "NEXT: 若此 Bot 是專為這個 bridge 建立的專用 Bot：刪掉 routine 後，用一句話告訴主人「這條通道已關上。這個專用助理可以從側邊欄移除：在它那一列按右鍵，選「Delete」。」Bot 不能刪除自己，不要提議代為刪除。平台移除 Bot 的方式不同時，改說該平台的方式。"
+	return "NEXT: 若此 Bot 是專為這個 bridge 建立的專用 Bot：刪掉 routine 後，用一句話告訴主人「這條通道已關上，這個專用助理可以移除了。」並照這個平台移除助理的方式說怎麼移除（例如在助理清單裡刪掉它）。Bot 不能刪除自己，不要提議代為刪除。若此 Bot 是主要 Bot（平台不能另開專用 Bot），只說通道已關上。"
 }
 
 // noLiveRoutineLine is the NEXT line when only closed, not yet forgotten

@@ -188,7 +188,7 @@ func autoHome() (string, *cliError) {
 	if n == 0 {
 		return root, nil
 	}
-	return "", &cliError{Code: "home_required", Exit: exitUsage, Message: "each bot keeps its own folder on this computer. Run the command with the BB_HOME=… from this bot's own routine line; never use another bot's folder. (bot-bridge-cli update and version need no folder.)"}
+	return "", &cliError{Code: "home_required", Exit: exitUsage, Message: "each bot keeps its own folder on this computer. Run the command with the BB_HOME=… from this bot's own routine line; never use another bot's folder. If this bot has no such line, or its folder no longer exists, this computer did not keep its files: do not guess or pick another folder; tell the owner in one sentence that the channel has to be opened again. bot-bridge-cli doctor checks this without changing anything. (bot-bridge-cli update, version and doctor need no folder.)"}
 }
 
 // saveIdentity records which bot a home belongs to.

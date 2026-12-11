@@ -464,13 +464,14 @@ func TestV069RT180FollowSeesClose(t *testing.T) {
 }
 
 // v0.6.9: a bot cannot delete an agent itself; the end line says how to
-// remove the dedicated assistant from the sidebar instead of offering it.
+// remove the dedicated assistant instead of offering it. Multi-platform P1:
+// the platform's own way, not Grok-only sidebar steps.
 func TestV069DedicatedEndLineSidebar(t *testing.T) {
 	zh, en := dedicatedEndLine(false), dedicatedEndLine(true)
-	if !strings.Contains(zh, "從側邊欄移除：在它那一列按右鍵，選「Delete」") || strings.Contains(zh, "要刪除嗎") {
+	if !strings.Contains(zh, "照這個平台移除助理的方式說怎麼移除") || strings.Contains(zh, "要刪除嗎") || strings.Contains(zh, "側邊欄") {
 		t.Errorf("zh: %s", zh)
 	}
-	if !strings.Contains(en, "right-click its row and choose Delete") || strings.Contains(en, "Delete it?") {
+	if !strings.Contains(en, "say how this platform removes an assistant") || strings.Contains(en, "Delete it?") || strings.Contains(en, "sidebar") {
 		t.Errorf("en: %s", en)
 	}
 }

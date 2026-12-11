@@ -193,7 +193,7 @@ func TestV068DedicatedEndLine(t *testing.T) {
 	if out, e, c := runApproved(t, "leave", "--home", p.homeB, "--bridge", p.bridgeID, "--yes"); c != exitOK {
 		t.Fatalf("B leave: %s %s", out, e)
 	}
-	want := "NEXT: 若此 Bot 是專為這個 bridge 建立的專用 Bot：刪掉 routine 後，用一句話告訴主人「這條通道已關上。這個專用助理可以從側邊欄移除：在它那一列按右鍵，選「Delete」。」Bot 不能刪除自己，不要提議代為刪除。"
+	want := "NEXT: 若此 Bot 是專為這個 bridge 建立的專用 Bot：刪掉 routine 後，用一句話告訴主人「這條通道已關上，這個專用助理可以移除了。」並照這個平台移除助理的方式說怎麼移除（例如在助理清單裡刪掉它）。Bot 不能刪除自己，不要提議代為刪除。"
 	out, _, _ := run(t, "forget", "--home", p.homeB, "--bridge", p.bridgeID, "--yes")
 	if !strings.Contains(out, want) {
 		t.Errorf("forget of the last bridge: dedicated-bot line missing:\n%s", out)
@@ -202,7 +202,7 @@ func TestV068DedicatedEndLine(t *testing.T) {
 	if !strings.Contains(out, want) {
 		t.Errorf("tick cleanup of the last bridge: dedicated-bot line missing:\n%s", out)
 	}
-	if strings.Contains(dedicatedEndLine(true), "主人") || !strings.Contains(dedicatedEndLine(true), "right-click its row and choose Delete") {
+	if strings.Contains(dedicatedEndLine(true), "主人") || !strings.Contains(dedicatedEndLine(true), "This dedicated assistant can be removed now.") {
 		t.Error("english dedicated line")
 	}
 }

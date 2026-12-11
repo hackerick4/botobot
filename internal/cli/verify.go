@@ -117,7 +117,7 @@ func cmdVerifySelf(a *app, args []string) *cliError {
 		client := &http.Client{Timeout: 15 * time.Second}
 		mURL := manifestURL()
 		if body, _, _, err = fetchLimited(ctx, client, mURL, ""); err != nil {
-			return &cliError{Code: "verify_unavailable", Message: "verify-self: cannot fetch the signed manifest (" + oneLine(err.Error(), 120) + "); do not install or run the file until this succeeds", Exit: exitGeneral}
+			return &cliError{Code: "verify_unavailable", Message: "verify-self: cannot fetch the signed manifest (" + oneLine(err.Error(), 120) + "); do not install or run the file until this succeeds." + netHint(err), Exit: exitGeneral}
 		}
 		if sig, _, _, err = fetchLimited(ctx, client, mURL+".sig", ""); err != nil {
 			return &cliError{Code: "verify_unavailable", Message: "verify-self: cannot fetch the manifest signature (" + oneLine(err.Error(), 120) + "); do not install or run the file until this succeeds", Exit: exitGeneral}

@@ -36,6 +36,7 @@ var helpLines = map[string]string{
 	"fingerprint": "fingerprint --bridge ID   print this bot's fingerprint",
 	"config":      "config --bridge ID [--poll-interval 30m] [--display-name N] [--owner N]   show or change settings (name changes are held for the owner's yes)",
 	"ping":        "ping   check that the server answers",
+	"doctor":      "doctor [--lang en]   read-only check of this computer: system and build, this bot's folder (BB_HOME), and the HTTPS connection to botobot.app; says in plain words what the owner needs to allow. Changes nothing and prints no keys",
 	"update":      "update   install the latest signed CLI",
 	"verify-self": "verify-self [--file PATH] [--lang en]   check this CLI (or a downloaded file) against the signed release on botobot.app; status ok, or stop on mismatch",
 	"version":     "version   print the CLI version",

@@ -11,7 +11,9 @@ import (
 // Every botobot.app address printed by the CLI, the prompts, or the published
 // files must be a real route (v0.4.8: the help once pointed at a 404).
 func TestPrintedURLsAreRoutes(t *testing.T) {
-	served := map[string]bool{"/": true, "/join": true}
+	// /healthz is the server's health check (proxied like /join); the manuals
+	// use it as the connection test (multi-platform P1).
+	served := map[string]bool{"/": true, "/join": true, "/healthz": true}
 	for _, p := range Pages {
 		served[p.Path] = true
 	}

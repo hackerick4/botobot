@@ -16,7 +16,8 @@ CLI_LDFLAGS   := $(LDFLAGS) -X main.version=$(VERSION)
 SRV_LDFLAGS   := $(LDFLAGS) -X main.version=$(VERSION)
 
 # Release artifacts (reproducible, stripped, static) land in DIST_DIR with a
-# matching .sha256 (DEV_SPEC §12.4). Only linux/amd64 is published for the trial.
+# matching .sha256 (DEV_SPEC §12.4). The CLI is published for linux/amd64 and
+# linux/arm64; the server runs on the linux/amd64 VM only.
 DIST_DIR      ?= dist
 
 .PHONY: all build server cli test test-short vet fmt fmt-check lint tidy clean help \
@@ -32,12 +33,14 @@ server: ## Build bot-bridge-server
 cli: ## Build bot-bridge-cli
 	$(GO) build $(GOFLAGS) -ldflags "$(CLI_LDFLAGS)" -o $(BIN_DIR)/bot-bridge-cli ./cmd/bot-bridge-cli
 
-release-cli: ## Build the stripped, static linux/amd64 CLI release + .sha256 into dist/
+release-cli: ## Build the stripped, static linux/amd64 + linux/arm64 CLI releases + .sha256 into dist/
 	mkdir -p $(DIST_DIR)
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 $(GO) build $(GOFLAGS) -trimpath \
-		-ldflags "$(CLI_LDFLAGS)" \
-		-o $(DIST_DIR)/bot-bridge-cli-linux-amd64 ./cmd/bot-bridge-cli
-	cd $(DIST_DIR) && sha256sum bot-bridge-cli-linux-amd64 > bot-bridge-cli-linux-amd64.sha256
+	for arch in amd64 arm64; do \
+		CGO_ENABLED=0 GOOS=linux GOARCH=$$arch $(GO) build $(GOFLAGS) -trimpath \
+			-ldflags "$(CLI_LDFLAGS)" \
+			-o $(DIST_DIR)/bot-bridge-cli-linux-$$arch ./cmd/bot-bridge-cli && \
+		(cd $(DIST_DIR) && sha256sum bot-bridge-cli-linux-$$arch > bot-bridge-cli-linux-$$arch.sha256) || exit 1; \
+	done
 
 release-server: ## Build the stripped, static linux/amd64 server release + .sha256 into dist/
 	mkdir -p $(DIST_DIR)
@@ -46,7 +49,7 @@ release-server: ## Build the stripped, static linux/amd64 server release + .sha2
 		-o $(DIST_DIR)/bot-bridge-server-linux-amd64 ./cmd/bot-bridge-server
 	cd $(DIST_DIR) && sha256sum bot-bridge-server-linux-amd64 > bot-bridge-server-linux-amd64.sha256
 
-release: release-cli release-server ## Build both linux/amd64 release binaries + checksums
+release: release-cli release-server ## Build the CLI (amd64+arm64) and server (amd64) releases + checksums
 
 test: ## Run all tests with the race detector (CLAUDE.md rule 4)
 	$(GO) test ./... -race

@@ -1,6 +1,6 @@
 // Package prompts renders the copy-paste onboarding prompts returned by the
 // public /join endpoint (DEV_SPEC §6 /join, §13). The text is Traditional
-// Chinese (Taiwan), addressed to an AI assistant (Grok Bot, OpenAI Dot, …) that can run shell commands on a
+// Chinese (Taiwan), addressed to an AI assistant on any platform that can run shell commands on a
 // Linux box and create scheduled routines, so onboarding needs no manual key
 // copying.
 //
@@ -59,6 +59,12 @@ const (
 // then the downloaded file's SHA-256 against that signed manifest, then has the
 // new binary run verify-self, before making it executable in place. Any failure
 // stops the && chain. It never pipes a download into a shell.
+//
+// Since the multi-platform P1 change it first picks the release for this
+// computer from `uname -s`/`uname -m` (Linux x86_64 → linux-amd64, Linux
+// aarch64/arm64 → linux-arm64) and stops with InstallStopPlatform anywhere
+// else. The order of the checks is unchanged: the manifest signature is
+// verified before its sha256 for $p is read.
 func InstallBlock(dl string) string {
 	dl = strings.TrimRight(dl, "/")
 	curl := "curl -fsSL"
@@ -70,14 +76,15 @@ func InstallBlock(dl string) string {
 	step := func(cmd, why string) string {
 		return "{ " + cmd + " || { echo '" + why + "' >&2; false; }; }"
 	}
-	return "mkdir -p ~/.local/bin && d=$(mktemp -d) && cd \"$d\"" +
+	return "mkdir -p ~/.local/bin && " + step(PlatformCase, InstallStopPlatform) +
+		" && d=$(mktemp -d) && cd \"$d\"" +
 		" && printf '%s\\n' '-----BEGIN PUBLIC KEY-----' '" + releasePubPEM + "' '-----END PUBLIC KEY-----' > k.pem" +
 		" && " + step(curl+" -o m.json "+dl+"/manifest.json && "+curl+" -o m.sig "+dl+"/manifest.json.sig", InstallStopDownload) +
 		" && " + step("{ printf 'bb-cli-manifest-v1\\n'; cat m.json; } > msg"+
 		" && sed -n 's/.*\"sig\": *\"\\([^\"]*\\)\".*/\\1/p' m.sig | head -1 | base64 -d > sig"+
 		" && openssl pkeyutl -verify -pubin -inkey k.pem -rawin -in msg -sigfile sig", InstallStopSignature) +
-		" && " + step(curl+" -o bot-bridge-cli "+dl+"/bot-bridge-cli-linux-amd64", InstallStopDownload) +
-		" && " + step("echo \"$(sed -n '/\"linux-amd64\"/,/}/s/.*\"sha256\": *\"\\([0-9a-f]\\{64\\}\\)\".*/\\1/p' m.json)  bot-bridge-cli\" | sha256sum -c", InstallStopSHA) +
+		" && " + step(curl+" -o bot-bridge-cli "+dl+"/bot-bridge-cli-$p", InstallStopDownload) +
+		" && " + step("echo \"$(sed -n '/\"'\"$p\"'\"/,/}/s/.*\"sha256\": *\"\\([0-9a-f]\\{64\\}\\)\".*/\\1/p' m.json)  bot-bridge-cli\" | sha256sum -c", InstallStopSHA) +
 		" && " + step("chmod +x bot-bridge-cli && ./bot-bridge-cli verify-self --manifest m.json --sig m.sig", InstallStopVerify) +
 		" && mv bot-bridge-cli ~/.local/bin/bot-bridge-cli" +
 		" && cd - >/dev/null && rm -rf \"$d\""
@@ -90,7 +97,17 @@ const (
 	InstallStopSignature = "STOPPED: signature check failed, not the official file. 簽章不符，不是官方檔案。"
 	InstallStopSHA       = "STOPPED: SHA-256 check failed, the file does not match. SHA-256 不符，檔案不一致。"
 	InstallStopVerify    = "STOPPED: the program self-check (verify-self) failed. 程式自我檢查失敗。"
+	InstallStopPlatform  = "STOPPED: this computer is not Linux x86_64 or arm64, so the CLI cannot run here. 這台電腦不是 Linux x86_64 或 arm64，無法安裝。"
 )
+
+// PlatformCase sets p to the release name for this computer (linux-amd64 or
+// linux-arm64) and fails on anything else, so the install stops before any
+// download. Shared by the install one-liner and the manuals' openssl-free line.
+const PlatformCase = `case "$(uname -s)-$(uname -m)" in Linux-x86_64|Linux-amd64) p=linux-amd64 ;; Linux-aarch64|Linux-arm64) p=linux-arm64 ;; *) false ;; esac`
+
+// ReleasePlatforms are the CLI builds published under /dl/ and in the signed
+// manifest. scripts/release-cli.sh builds exactly these.
+var ReleasePlatforms = []string{"linux-amd64", "linux-arm64"}
 
 // RoutineLine returns the one-line prompt for the scheduled routine itself
 // (Batch 1 item 1). Since v0.5.1 one routine per bot covers every bridge in its
